@@ -1,0 +1,17 @@
+body {
+    font-family: Arial, sans-serif; 
+    text-align: center; 
+    background-color: #4d4d4d; 
+}
+
+img {
+    max-width: 300px; 
+    margin: 10px; 
+}
+
+.flag { 
+    margin-top: 20px; 
+    font-size: 1.5em; 
+    font-weight: bold; 
+    color: red; 
+}
