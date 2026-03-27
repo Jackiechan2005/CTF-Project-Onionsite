@@ -31,7 +31,6 @@ def init_db():
 
     if not db_existed:
         create_user()
-        create_flag()
 
 def create_user():
     conn = get_db()
@@ -45,21 +44,6 @@ def create_user():
         print("Default user created.")
     except sqlite3.IntegrityError:
         print("User already exists, skipping creation.")
-    finally:
-        conn.close()
-
-def create_flag():
-    conn = get_db()
-    cursor = conn.cursor()
-    try:
-        cursor.execute(
-            "INSERT INTO secrets (note) VALUES (?)",
-            ("CTF{sQL_3rr0r_l34k5_4r3_r34l}",)
-        )
-        conn.commit()
-        print("Flag inserted.")
-    except Exception:
-        print("Flag may already exist.")
     finally:
         conn.close()
 
