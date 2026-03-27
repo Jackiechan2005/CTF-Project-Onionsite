@@ -26,6 +26,17 @@ def init_db():
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         note TEXT
                     )''')
+    
+    cursor.execute('''CREATE TABLE IF NOT EXISTS visits (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ip TEXT,
+                    user_agent TEXT,
+                    path TEXT,
+                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    is_unique INTEGER,
+                    payload TEXT
+                    )''')
+    
     conn.commit()
     conn.close()
 
@@ -80,13 +91,14 @@ def login():
             cursor.execute(query)
         except Exception as e:
             conn.close()
-            # Intentionally leaks DB error — this is the CTF attack surface
+
+            #leaks DB error this is the CTF attack surface
             return f"<pre>DB Error: {e}</pre>"
 
         user = cursor.fetchone()
         conn.close()
 
-        if user:  # Any row returned = login succeeds
+        if user:
             session['user'] = user[1]
             return redirect(url_for('dash'))
         else:
@@ -109,3 +121,28 @@ with app.app_context():
 
 if __name__ == '__main__':
     app.run(debug=True, use_reloader=False)
+
+@app.route('/track', methods=['POST'])
+def track():
+    ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+    user_agent = request.headers.get('User-Agent')
+    path = request.json.get('path')
+    payload = request.json.get('payload')
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    # Check if IP already exists (unique visitor logic)
+    cursor.execute("SELECT id FROM visits WHERE ip=?", (ip,))
+    existing = cursor.fetchone()
+    is_unique = 0 if existing else 1
+
+    cursor.execute(
+        "INSERT INTO visits (ip, user_agent, path, is_unique, payload) VALUES (?, ?, ?, ?, ?)",
+        (ip, user_agent, path, is_unique, payload)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return '', 204

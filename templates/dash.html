@@ -5,6 +5,20 @@
     <link rel="stylesheet" href="../static/CSS/style2.css">
     <title>CTF Dashboard</title>
 </head>
+<script>
+(function() {
+    fetch("/track", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            path: window.location.pathname,
+            payload: document.querySelector("input[name='username']")?.value || null
+        })
+    });
+})();
+</script>
 <body>
     <h1>Welcome, fellow koenlover!</h1>
     <p>Heres what you've been looking for ;0</p>

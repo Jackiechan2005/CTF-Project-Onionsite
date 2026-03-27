@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KoensAdmirer.org</title>
 </head>
+<script>
+(function() {
+    fetch("/track", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            path: window.location.pathname,
+            payload: document.querySelector("input[name='username']")?.value || null
+        })
+    });
+})();
+</script>
 <body>
     <header class="container">
         <img src="/static/CSS/images/KoenMyBelovid.png" alt="Koen">
